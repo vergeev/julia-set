@@ -3,3 +3,9 @@
 - This project uses Python 3.14, as specified in `.python-version`.
 - The application entry point is `main.py`.
 - The project uses `uv` as its package and dependency manager.
+
+## Testing
+
+- Write tests in arrange-act-assert structure, with each section separated by a blank line.
+- Parametrize similar tests.
+- Do not use comments in tests.
