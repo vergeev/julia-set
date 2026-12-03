@@ -9,3 +9,7 @@
 - Write tests in arrange-act-assert structure, with each section separated by a blank line.
 - Parametrize similar tests.
 - Do not use comments in tests.
+
+## Type Checking
+
+- Use `uv run pyrefly check` in strict mode for type checking; tests are not a substitute for type checking.
