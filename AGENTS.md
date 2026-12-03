@@ -10,6 +10,10 @@
 - Parametrize similar tests.
 - Do not use comments in tests.
 
+## Formatting
+
+- Use `uv run ruff format` to format Python code.
+
 ## Type Checking
 
 - Use `uv run pyrefly check` in strict mode for type checking; tests are not a substitute for type checking.
