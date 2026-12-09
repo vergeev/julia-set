@@ -25,7 +25,7 @@ import timeit
 from collections import deque
 from itertools import islice
 
-from main import julia_set
+from julia_set import julia_set
 
 
 def consume(iterations: int) -> None:

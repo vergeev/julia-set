@@ -2,7 +2,7 @@ from itertools import islice
 
 import pytest
 
-from main import julia_set
+from julia_set import julia_set
 
 
 @pytest.mark.parametrize(

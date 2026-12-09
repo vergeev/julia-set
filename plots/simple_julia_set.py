@@ -13,7 +13,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-from main import julia_set
+from julia_set import julia_set
 
 
 def main() -> None:
