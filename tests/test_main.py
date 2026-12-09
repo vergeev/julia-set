@@ -26,3 +26,28 @@ def test_julia_set(z: float, c: float, iterations: int, expected: list[float]):
     result = list(julia_set(z, c, iterations))
 
     assert result == expected
+
+
+def test_julia_set_complex_example():
+    z = 0j
+    c = -0.62772 - 0.42193j
+    expected_z = [
+        -0.62772 - 0.42193j,
+        -0.4117125265 + 0.1077777992j,
+        -0.469828849523 - 0.510676940018j,
+        -0.667771789222 + 0.057931518414j,
+        -0.185156898345 - 0.499300067407j,
+        -0.842737480308 - 0.237032296351j,
+        0.026302151203 - 0.0224179996428j,
+        -0.62753076355 - 0.423109283233j,
+        -0.412946606356 + 0.109098183144j,
+    ]
+    # Magnitudes are easier to check by reading
+    expected_magnitudes = [0.76, 0.43, 0.69, 0.67, 0.53, 0.88, 0.03, 0.76, 0.43]
+
+    result = list(julia_set(z, c, 9))
+
+    assert result == pytest.approx(expected_z, abs=1e-9, rel=0)
+    assert [abs(value) for value in result] == pytest.approx(
+        expected_magnitudes, abs=0.005, rel=0
+    )

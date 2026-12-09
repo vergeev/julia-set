@@ -1,11 +1,11 @@
 from collections.abc import Iterator
 
 
-def f(z: float, c: float = 0.0) -> float:
+def f(z: complex, c: complex = 0j) -> complex:
     return z**2 + c
 
 
-def julia_set(z: float, c: float, iterations: int) -> Iterator[float]:
+def julia_set(z: complex, c: complex, iterations: int) -> Iterator[complex]:
     for _ in range(iterations):
         z = f(z, c)
         yield z
