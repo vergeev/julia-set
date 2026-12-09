@@ -2,19 +2,22 @@
 
 Run with ``uv run python -m benchmarks.simple_julia_set``. The benchmark
 consumes each generated value without retaining it and takes approximately
-105 seconds with the recorded timings below.
+133 seconds with the timings below.
 
-Historical results (three samples except for one sample at 1 billion):
+Fresh results (median of three samples except for one sample at 1 billion):
 
 | Iterations | Elapsed (s) | ns / iteration | Ratio vs previous |
 |---:|---:|---:|---:|
-| 1,000,000 | 0.077703 | 77.70 | — |
-| 10,000,000 | 0.778002 | 77.80 | 10.01× |
-| 100,000,000 | 7.825096 | 78.25 | 10.06× |
-| 1,000,000,000 | 78.566000 | 78.57 | 10.04× |
+| 1,000,000 | 0.099874 | 99.87 | — |
+| 10,000,000 | 1.000087 | 100.01 | 10.01× |
+| 100,000,000 | 9.986300 | 99.86 | 9.99× |
+| 1,000,000,000 | 99.849326 | 99.85 | 10.00× |
 
-These are previously recorded measurements; machine details were not retained.
-Fresh timings will vary by hardware and system load.
+These results illustrate the approximately linear growth in runtime as the
+iteration count increases; they are not representative performance figures,
+even for the same hardware. The 1-billion result is a single timing, not a
+multi-sample median. Machine details were not retained, and timings vary by
+hardware and system load.
 """
 
 import statistics
@@ -35,7 +38,8 @@ def main() -> None:
     timings: list[float] = []
 
     for size in sizes:
-        repeat = 3 if size < 1_000_000_000 else 1  # Keep the benchmark practical.
+        # A single 1-billion-iteration run takes about 100 seconds.
+        repeat = 3 if size < 1_000_000_000 else 1
         samples = timeit.repeat(
             lambda size=size: consume(size),
             repeat=repeat,
@@ -43,7 +47,7 @@ def main() -> None:
         )
         timings.append(statistics.median(samples))
 
-    print("iterations | median (s) | ns/iteration | ratio vs prior decade")
+    print("iterations | median/sample (s) | ns/iteration | ratio vs prior decade")
     print("-----------|------------|--------------|---------------------")
 
     for index, (size, elapsed) in enumerate(zip(sizes, timings)):
