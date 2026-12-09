@@ -1,3 +1,5 @@
+from itertools import islice
+
 import pytest
 
 from main import julia_set
@@ -23,7 +25,7 @@ from main import julia_set
     ],
 )
 def test_julia_set(z: float, c: float, iterations: int, expected: list[float]):
-    result = list(julia_set(z, c, iterations))
+    result = list(islice(julia_set(z, c), iterations))
 
     assert result == expected
 
@@ -45,7 +47,7 @@ def test_julia_set_complex_example():
     # Magnitudes are easier to check by reading
     expected_magnitudes = [0.76, 0.43, 0.69, 0.67, 0.53, 0.88, 0.03, 0.76, 0.43]
 
-    result = list(julia_set(z, c, 9))
+    result = list(islice(julia_set(z, c), 9))
 
     assert result == pytest.approx(expected_z, abs=1e-9, rel=0)
     assert [abs(value) for value in result] == pytest.approx(

@@ -23,12 +23,13 @@ hardware and system load.
 import statistics
 import timeit
 from collections import deque
+from itertools import islice
 
 from main import julia_set
 
 
 def consume(iterations: int) -> None:
-    deque(julia_set(0.1, 0.2, iterations), maxlen=0)
+    deque(islice(julia_set(0.1, 0.2), iterations), maxlen=0)
 
 
 sizes = (1_000_000, 10_000_000, 100_000_000, 1_000_000_000)
