@@ -1,8 +1,6 @@
-from itertools import islice
-
 import pytest
 
-from julia_set import escape_iteration, julia_set
+from julia_set import escape_iteration, julia_orbit_prefix, julia_set
 
 
 @pytest.mark.parametrize(
@@ -22,12 +20,18 @@ from julia_set import escape_iteration, julia_set
         ),
         (0.25, 0.125, 1, [0.1875]),
         (0.25, 0.125, 2, [0.1875, 0.16015625]),
+        (0.25, 0.125, 0, []),
     ],
 )
-def test_julia_set(z: float, c: float, iterations: int, expected: list[float]):
-    result = list(islice(julia_set(z, c), iterations))
+def test_julia_orbit_prefix(z: float, c: float, iterations: int, expected: list[float]):
+    result = julia_orbit_prefix(z, c, iterations)
 
     assert result == expected
+
+
+def test_julia_orbit_prefix_rejects_negative_iterations():
+    with pytest.raises(ValueError):
+        julia_orbit_prefix(0.25, 0.125, -1)
 
 
 def test_julia_set_complex_example():
@@ -47,7 +51,7 @@ def test_julia_set_complex_example():
     # Magnitudes are easier to check by reading
     expected_magnitudes = [0.76, 0.43, 0.69, 0.67, 0.53, 0.88, 0.03, 0.76, 0.43]
 
-    result = list(islice(julia_set(z, c), 9))
+    result = julia_orbit_prefix(z, c, 9)
 
     assert result == pytest.approx(expected_z, abs=1e-9, rel=0)
     assert [abs(value) for value in result] == pytest.approx(

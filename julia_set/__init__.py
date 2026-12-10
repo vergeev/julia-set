@@ -12,6 +12,10 @@ def julia_set(z: complex, c: complex) -> Iterator[complex]:
         yield z
 
 
+def julia_orbit_prefix(z: complex, c: complex, iterations: int) -> list[complex]:
+    return list(islice(julia_set(z, c), iterations))
+
+
 def escape_iteration(
     z: complex, c: complex, max_iterations: int, escape_radius: float
 ) -> int | None:
