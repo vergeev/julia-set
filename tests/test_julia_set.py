@@ -18,11 +18,12 @@ from julia_set import escape_iteration, julia_orbit, julia_orbit_prefix
                 0.2441,
                 0.25958481,
                 0.2673842735827361,
+                0.2714943497593675,
             ],
         ),
-        (0.25, 0.125, 1, [0.25]),
-        (0.25, 0.125, 2, [0.25, 0.1875]),
-        (0.25, 0.125, 0, []),
+        (0.25, 0.125, 1, [0.25, 0.1875]),
+        (0.25, 0.125, 2, [0.25, 0.1875, 0.16015625]),
+        (0.25, 0.125, 0, [0.25]),
     ],
 )
 def test_julia_orbit_prefix(z: float, c: float, iterations: int, expected: list[float]):
@@ -71,7 +72,7 @@ def test_julia_orbit_complex_example():
         0.43,
     ]
 
-    result = julia_orbit_prefix(z, c, 10)
+    result = julia_orbit_prefix(z, c, 9)
 
     assert result == pytest.approx(expected_z, abs=1e-9, rel=0)
     assert [abs(value) for value in result] == pytest.approx(

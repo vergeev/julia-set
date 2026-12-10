@@ -14,10 +14,10 @@ def julia_orbit(z: complex, c: complex) -> Iterator[complex]:
 
 
 def julia_orbit_prefix(z: complex, c: complex, iterations: int) -> list[complex]:
-    """Return the requested number of orbit values, starting with the initial value."""
+    """Return the initial value and the requested number of Julia iterates."""
     if iterations < 0:
         raise ValueError("iterations must be non-negative")
-    return list(islice(julia_orbit(z, c), iterations))
+    return list(islice(julia_orbit(z, c), iterations + 1))
 
 
 def escape_iteration(
