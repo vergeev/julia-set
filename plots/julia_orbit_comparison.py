@@ -1,11 +1,11 @@
 """Plot the evolution of two Julia set orbits.
 
-Run with ``uv run python -m plots.simple_julia_set``. The graph is saved to
-``plots/julia_set.png``.
+Run with ``uv run python -m plots.julia_orbit_comparison``. The graph is saved to
+``plots/julia_orbit_comparison.png``.
 
 Example output::
 
-    Saved plot to plots/julia_set.png
+    Saved plot to plots/julia_orbit_comparison.png
 """
 
 from itertools import islice
@@ -55,10 +55,10 @@ def main() -> None:
     ax.legend()
     fig.tight_layout()
 
-    output_path = Path(__file__).with_name("julia_set.png")
+    output_path = Path(__file__).with_name("julia_orbit_comparison.png")
     fig.savefig(output_path, dpi=150)
     plt.close(fig)
-    print("Saved plot to plots/julia_set.png")
+    print("Saved plot to plots/julia_orbit_comparison.png")
 
 
 if __name__ == "__main__":

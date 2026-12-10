@@ -5,20 +5,20 @@
 Run the plotting example from the project root:
 
 ```shell
-uv run python -m plots.simple_julia_set
+uv run python -m plots.julia_orbit_comparison
 ```
 
 The script plots `abs(z)` over 50 iterations for starting values `z=0j` and
 `z=-0.82+0j`, using `c=-0.62772-0.42193j`. It saves the graph to
-`plots/julia_set.png`.
+`plots/julia_orbit_comparison.png`.
 
 Example output:
 
 ```text
-Saved plot to plots/julia_set.png
+Saved plot to plots/julia_orbit_comparison.png
 ```
 
-![Julia set iteration plot](plots/julia_set.png)
+![Julia set iteration plot](plots/julia_orbit_comparison.png)
 
 The graph shows the magnitude `|z|` over iteration number. It does not show the
 real and imaginary parts of `z` directly.
