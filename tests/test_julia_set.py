@@ -13,15 +13,15 @@ from julia_set import escape_iteration, julia_orbit, julia_orbit_prefix
             0.2,
             5,
             [
+                0.1,
                 0.21000000000000002,
                 0.2441,
                 0.25958481,
                 0.2673842735827361,
-                0.2714943497593675,
             ],
         ),
-        (0.25, 0.125, 1, [0.1875]),
-        (0.25, 0.125, 2, [0.1875, 0.16015625]),
+        (0.25, 0.125, 1, [0.25]),
+        (0.25, 0.125, 2, [0.25, 0.1875]),
         (0.25, 0.125, 0, []),
     ],
 )
@@ -37,15 +37,16 @@ def test_julia_orbit_prefix_rejects_negative_iterations():
 
 
 def test_julia_orbit_yields_successive_values():
-    result = list(islice(julia_orbit(0.25, 0.125), 2))
+    result = list(islice(julia_orbit(0.25, 0.125), 3))
 
-    assert result == [0.1875, 0.16015625]
+    assert result == [0.25, 0.1875, 0.16015625]
 
 
 def test_julia_orbit_complex_example():
     z = 0j
     c = -0.62772 - 0.42193j
     expected_z = [
+        0j,
         -0.62772 - 0.42193j,
         -0.4117125265 + 0.1077777992j,
         -0.469828849523 - 0.510676940018j,
@@ -57,9 +58,20 @@ def test_julia_orbit_complex_example():
         -0.412946606356 + 0.109098183144j,
     ]
     # Magnitudes are easier to check by reading
-    expected_magnitudes = [0.76, 0.43, 0.69, 0.67, 0.53, 0.88, 0.03, 0.76, 0.43]
+    expected_magnitudes = [
+        0.0,
+        0.76,
+        0.43,
+        0.69,
+        0.67,
+        0.53,
+        0.88,
+        0.03,
+        0.76,
+        0.43,
+    ]
 
-    result = julia_orbit_prefix(z, c, 9)
+    result = julia_orbit_prefix(z, c, 10)
 
     assert result == pytest.approx(expected_z, abs=1e-9, rel=0)
     assert [abs(value) for value in result] == pytest.approx(

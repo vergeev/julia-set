@@ -7,19 +7,22 @@ def f(z: complex, c: complex = 0j) -> complex:
 
 
 def julia_orbit(z: complex, c: complex) -> Iterator[complex]:
+    """Yield the initial value and all subsequent Julia iterates indefinitely."""
     while True:
-        z = f(z, c)
         yield z
+        z = f(z, c)
 
 
 def julia_orbit_prefix(z: complex, c: complex, iterations: int) -> list[complex]:
+    """Return the requested number of orbit values, starting with the initial value."""
     return list(islice(julia_orbit(z, c), iterations))
 
 
 def escape_iteration(
     z: complex, c: complex, max_iterations: int, escape_radius: float
 ) -> int | None:
-    values = islice(julia_orbit(z, c), max(0, max_iterations))
+    # Skip z₀; count recurrence applications from z₁ through zₙ.
+    values = islice(julia_orbit(z, c), 1, max(0, max_iterations) + 1)
     for iteration, current_z in enumerate(values, start=1):
         if abs(current_z) > escape_radius:
             return iteration

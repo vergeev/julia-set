@@ -29,7 +29,7 @@ from julia_set import julia_orbit
 
 
 def consume(iterations: int) -> None:
-    deque(islice(julia_orbit(0.1, 0.2), iterations), maxlen=0)
+    deque(islice(julia_orbit(0.1, 0.2), iterations + 1), maxlen=0)
 
 
 sizes = (1_000_000, 10_000_000, 100_000_000, 1_000_000_000)

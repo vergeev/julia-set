@@ -30,7 +30,7 @@ def main() -> None:
     for initial_z, label, marker, color, linestyle in examples:
         values = [initial_z]
 
-        for z in islice(julia_orbit(initial_z, c), iterations):
+        for z in islice(julia_orbit(initial_z, c), 1, iterations + 1):
             values.append(z)
             if abs(z) > cutoff:
                 break
