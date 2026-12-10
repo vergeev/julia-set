@@ -1,6 +1,8 @@
+from itertools import islice
+
 import pytest
 
-from julia_set import escape_iteration, julia_orbit_prefix, julia_set
+from julia_set import escape_iteration, julia_orbit, julia_orbit_prefix
 
 
 @pytest.mark.parametrize(
@@ -34,7 +36,13 @@ def test_julia_orbit_prefix_rejects_negative_iterations():
         julia_orbit_prefix(0.25, 0.125, -1)
 
 
-def test_julia_set_complex_example():
+def test_julia_orbit_yields_successive_values():
+    result = list(islice(julia_orbit(0.25, 0.125), 2))
+
+    assert result == [0.1875, 0.16015625]
+
+
+def test_julia_orbit_complex_example():
     z = 0j
     c = -0.62772 - 0.42193j
     expected_z = [
