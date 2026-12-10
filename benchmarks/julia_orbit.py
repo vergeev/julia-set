@@ -1,6 +1,6 @@
 """Benchmark the time needed to consume the Julia orbit generator.
 
-Run with ``uv run python -m benchmarks.simple_julia_set``. The benchmark
+Run with ``uv run python -m benchmarks.julia_orbit``. The benchmark
 consumes each generated value without retaining it and takes approximately
 133 seconds with the timings below.
 
