@@ -2,7 +2,7 @@ from itertools import islice
 
 import pytest
 
-from julia_set import julia_set
+from julia_set import escape_iteration, julia_set
 
 
 @pytest.mark.parametrize(
@@ -53,3 +53,26 @@ def test_julia_set_complex_example():
     assert [abs(value) for value in result] == pytest.approx(
         expected_magnitudes, abs=0.005, rel=0
     )
+
+
+@pytest.mark.parametrize(
+    ("z", "c", "max_iterations", "escape_radius", "expected"),
+    [
+        (0j, 0j, 3, 2.0, None),
+        (2 + 0j, 0j, 3, 2.0, 1),
+        (0j, 1 + 0j, 3, 2.0, 3),
+        (0j, 1 + 0j, 2, 2.0, None),
+        (0j, 0j, 0, 2.0, None),
+        (0j, 0j, -1, 2.0, None),
+    ],
+)
+def test_escape_iteration(
+    z: complex,
+    c: complex,
+    max_iterations: int,
+    escape_radius: float,
+    expected: int | None,
+):
+    result = escape_iteration(z, c, max_iterations, escape_radius)
+
+    assert result == expected

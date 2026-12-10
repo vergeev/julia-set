@@ -31,3 +31,23 @@ real and imaginary parts of `z` directly.
 
 Both orbits use `c=-0.62772-0.42193j`, illustrating how different starting
 values evolve under the same Julia iteration.
+
+## Fractal image example
+
+Run it from the project root:
+
+```shell
+uv run python -m plots.julia_set_fractal
+```
+
+It saves the image to `plots/julia_set_fractal.png`:
+
+![Julia set escape-time fractal](plots/julia_set_fractal.png)
+
+Each pixel represents a starting value `z` in the complex plane. The renderer
+repeatedly applies the Julia iteration `z = z² + c`, using the fixed parameter
+`c=-0.62772-0.42193j`, and checks whether `|z|` exceeds the escape radius `2`.
+The pixel's shade represents how quickly its orbit escapes; values that do not
+escape within the iteration limit are shown as white. This finite-iteration
+image approximates the filled Julia set: it does not prove that a point remains
+bounded forever.
