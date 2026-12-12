@@ -2,10 +2,6 @@
 
 Run with ``uv run python -m plots.julia_orbit_comparison``. The graph is saved to
 ``plots/julia_orbit_comparison.png``.
-
-Example output::
-
-    Saved plot to plots/julia_orbit_comparison.png
 """
 
 from itertools import islice
@@ -61,7 +57,6 @@ def main() -> None:
     output_path = Path(__file__).with_name("julia_orbit_comparison.png")
     fig.savefig(output_path, dpi=150)
     plt.close(fig)
-    print("Saved plot to plots/julia_orbit_comparison.png")
 
 
 if __name__ == "__main__":

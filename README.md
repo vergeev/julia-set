@@ -12,12 +12,6 @@ The script plots `abs(z)` over 50 iterations for starting values `z=0j` and
 `z=-0.82+0j`, using `c=-0.62772-0.42193j`. It saves the graph to
 `plots/julia_orbit_comparison.png`.
 
-Example output:
-
-```text
-Saved plot to plots/julia_orbit_comparison.png
-```
-
 ![Julia set iteration plot](plots/julia_orbit_comparison.png)
 
 The graph shows the magnitude `|z|` over iteration number. It does not show the
