@@ -16,7 +16,9 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
+addopts = ["--doctest-modules"]
 pythonpath = ["."]
+testpaths = ["tests", "julia_set"]
 
 [tool.pyrefly]
 preset = "strict"

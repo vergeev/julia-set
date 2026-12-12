@@ -23,6 +23,14 @@ def julia_orbit_prefix(z: complex, c: complex, iterations: int) -> list[complex]
 def escape_iteration(
     z: complex, c: complex, max_iterations: int, escape_radius: float
 ) -> int | None:
+    """Return the first escape iteration, or None if it stays within the limit.
+
+    Example:
+        >>> escaped_at = escape_iteration(2 + 0j, 0j, 10, 2.0)
+        >>> escaped_within_limit = escaped_at is not None
+        >>> escaped_within_limit
+        True
+    """
     # Skip z₀; count recurrence applications from z₁ through zₙ.
     values = islice(julia_orbit(z, c), 1, max(0, max_iterations) + 1)
     for iteration, current_z in enumerate(values, start=1):

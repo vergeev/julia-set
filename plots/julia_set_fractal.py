@@ -37,9 +37,11 @@ def main() -> None:
             escaped_at = escape_iteration(
                 complex(real, imaginary), c, max_iterations, escape_radius
             )
-            intensity = (
-                255 if escaped_at is None else int(escaped_at * 255 / max_iterations)
-            )
+            escaped_within_limit = escaped_at is not None
+            if escaped_within_limit:
+                intensity = int(escaped_at * 255 / max_iterations)
+            else:
+                intensity = 255
             pixel_row.append(intensity)
         pixels.append(pixel_row)
 

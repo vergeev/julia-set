@@ -13,7 +13,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-from julia_set import julia_orbit
+from julia_set import escape_iteration, julia_orbit
 
 
 def main() -> None:
@@ -29,11 +29,14 @@ def main() -> None:
 
     for initial_z, label, marker, color, linestyle in examples:
         values = [initial_z]
+        # Deliberately recompute the orbit for now; escape_iteration does not return
+        # the intermediate values needed to plot it.
+        escaped_at = escape_iteration(initial_z, c, iterations, cutoff)
+        escaped_within_limit = escaped_at is not None
+        iterations_to_plot = escaped_at if escaped_within_limit else iterations
 
-        for z in islice(julia_orbit(initial_z, c), 1, iterations + 1):
+        for z in islice(julia_orbit(initial_z, c), 1, iterations_to_plot + 1):
             values.append(z)
-            if abs(z) > cutoff:
-                break
 
         ax.plot(
             range(len(values)),
