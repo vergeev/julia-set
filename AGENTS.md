@@ -17,3 +17,7 @@
 ## Type Checking
 
 - Use `uv run pyrefly check` in strict mode for type checking; tests are not a substitute for type checking.
+
+## Git Hooks
+
+- After cloning, enable the repository's pre-commit hook for that clone with `git config --local core.hooksPath .githooks`.
