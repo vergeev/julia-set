@@ -24,6 +24,14 @@
 
 - After cloning, enable the repository's pre-commit hook for that clone with `git config --local core.hooksPath .githooks`.
 
+## Commit Messages
+
+- Use the Conventional Commits format: `<type>(<scope>): <description>`, with the scope optional.
+- Use a concise, imperative description; capitalize neither the type nor the description's first word.
+- Choose a type that describes the change, such as `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, or `chore`.
+- Mark breaking changes with `!` after the type or scope and explain them in the commit body or footer.
+- Examples: `feat: add orbit caching`, `fix(plots): preserve profiling loop`.
+
 ## Protected Files
 
 - Do not modify, rename, delete, or regenerate any file named `study_notes.txt`.
