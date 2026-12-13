@@ -22,12 +22,16 @@ elapsed = time.perf_counter() - start
 
 `timeit` gives convenience interface with the `number` and `repeats` options to harness the results across different launches. `repeats=n` gives `n` independent measures whereas `number=m` gives a timing estimate of the `m` consecutive launches.
 
+timeit also disables gc before running code under inspection.
+
+These instruments helped me show that the `julia_orbit` runs 10x longer as input size increases 10x (see `benchmarks/julia_orbit.py` docstring.
+
 --------------------------------------------------------------------------------------------------
 
 Secondly, by Unix.
 
-* /usr/bin/time (vs fish `time`)
-* time -l
+`/usr/bin/time` shows how much CPU time was spent on the program. The `-l` option on the macOS also shows the memory consumption. `/usr/bin/time` is shadowed by `time` shell function on my fish shell, so I call it as `/usr/bin/time`. Found out the impostor with `man -aw 1 time`.
+
 * footprint
 * sysctl vm.swapped
 * vm_Stat 1
