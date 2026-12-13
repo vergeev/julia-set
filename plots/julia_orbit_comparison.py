@@ -32,7 +32,7 @@ def main() -> None:
         iterations_to_plot = escaped_at if escaped_within_limit else iterations
 
         for z in islice(julia_orbit(initial_z, c), 1, iterations_to_plot + 1):
-            values.append(z)
+            values.append(z)  # noqa: PERF402  # Keep append loop for profiling.
 
         ax.plot(
             range(len(values)),

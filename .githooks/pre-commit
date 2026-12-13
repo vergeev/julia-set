@@ -4,6 +4,7 @@ set -eu
 repo_root=$(git rev-parse --show-toplevel)
 cd "$repo_root"
 
+uv run ruff check --fix --exit-non-zero-on-fix .
 uv run ruff format --check .
 uv run pytest
 uv run pyrefly check

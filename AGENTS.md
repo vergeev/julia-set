@@ -12,6 +12,8 @@
 
 ## Formatting
 
+- Run `uv run ruff check .` to check Python code for lint errors.
+- Run `uv run ruff check --fix .` to automatically fix supported lint issues.
 - Use `uv run ruff format` to format Python code.
 
 ## Type Checking
