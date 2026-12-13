@@ -1,10 +1,16 @@
-"""Benchmark the time needed to consume the Julia orbit generator.
+"""Benchmark consuming finite prefixes of the Julia orbit.
 
-Run with ``uv run python -m benchmarks.julia_orbit``. The benchmark
-consumes each generated value without retaining it and takes approximately
-133 seconds with the timings below.
+Run with ``uv run python -m benchmarks.julia_orbit`` for sizes through one
+million iterations. The default ``materializing`` consumer retains every value;
+pass ``--consumer streaming`` to discard values as they are generated. Pass
+``--large`` to include ten million, 100 million, and one billion iterations;
+large materializing runs may require tens of GiB of memory. On macOS, inspect
+resource usage with::
 
-Fresh results (median of three samples except for one sample at 1 billion):
+    /usr/bin/time -l -h uv run python -m benchmarks.julia_orbit --large
+
+Historical results from an earlier streaming run (median of three samples,
+except for one sample at one billion iterations):
 
 | Iterations | Elapsed (s) | ns / iteration | Ratio vs previous |
 |---:|---:|---:|---:|
@@ -13,13 +19,15 @@ Fresh results (median of three samples except for one sample at 1 billion):
 | 100,000,000 | 9.986300 | 99.86 | 9.99× |
 | 1,000,000,000 | 99.849326 | 99.85 | 10.00× |
 
-These results illustrate the approximately linear growth in runtime as the
-iteration count increases; they are not representative performance figures,
-even for the same hardware. The 1-billion result is a single timing, not a
-multi-sample median. Machine details were not retained, and timings vary by
-hardware and system load.
+The roughly 10× increase in runtime for each 10× increase in iterations
+illustrates approximately linear growth. These historical timings describe
+the streaming consumer and are illustrative, not representative performance
+figures, even for the same hardware; timings vary with hardware and system
+load. The one-billion result is a single sample, and machine details were not
+retained.
 """
 
+import argparse
 import statistics
 import timeit
 from collections import deque
@@ -28,26 +36,49 @@ from itertools import islice
 from julia_set import julia_orbit
 
 
-def consume(iterations: int) -> None:
+def consume_streaming(iterations: int) -> None:
     deque(islice(julia_orbit(0.1, 0.2), iterations + 1), maxlen=0)
 
 
-sizes = (1_000_000, 10_000_000, 100_000_000, 1_000_000_000)
+def consume_materializing(iterations: int) -> None:
+    # Deliberately retain every value to measure the O(iterations) memory cost.
+    _ = list(islice(julia_orbit(0.1, 0.2), iterations + 1))
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--large",
+        action="store_true",
+        help="also benchmark 10 million, 100 million, and 1 billion iterations",
+    )
+    parser.add_argument(
+        "--consumer",
+        choices=("streaming", "materializing"),
+        default="materializing",
+        help="stream and discard values, or retain them in a list (default)",
+    )
+    args = parser.parse_args()
+
+    consume = (
+        consume_streaming if args.consumer == "streaming" else consume_materializing
+    )
+    sizes = (1_000, 10_000, 100_000, 1_000_000)
+    if args.large:
+        sizes += (10_000_000, 100_000_000, 1_000_000_000)
+
     timings: list[float] = []
 
     for size in sizes:
-        # A single 1-billion-iteration run takes about 100 seconds.
-        repeat = 3 if size < 1_000_000_000 else 1
         samples = timeit.repeat(
             lambda size=size: consume(size),
-            repeat=repeat,
+            # No need to repeat more than once for large sizes
+            repeat=1 if size >= 100_000_000 else 3,
             number=1,
         )
         timings.append(statistics.median(samples))
 
+    print(f"Consumer mode: {args.consumer}")
     print("iterations | median/sample (s) | ns/iteration | ratio vs prior decade")
     print("-----------|------------|--------------|---------------------")
 
