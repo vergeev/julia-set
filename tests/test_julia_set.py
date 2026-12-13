@@ -2,7 +2,13 @@ from itertools import islice
 
 import pytest
 
-from julia_set import escape_iteration, julia_orbit, julia_orbit_prefix
+import julia_set
+from julia_set import (
+    escape_iteration,
+    julia_orbit,
+    julia_orbit_prefix,
+    make_julia_orbit,
+)
 
 
 @pytest.mark.parametrize(
@@ -41,6 +47,23 @@ def test_julia_orbit_yields_successive_values():
     result = list(islice(julia_orbit(0.25, 0.125), 3))
 
     assert result == [0.25, 0.1875, 0.16015625]
+
+
+@pytest.mark.parametrize("cached", [False, True])
+def test_make_julia_orbit_configures_caching(cached: bool):
+    cached_f = julia_set._cached_f
+    cached_f.cache_clear()
+
+    orbit = make_julia_orbit(cached=cached)
+    expected = [0.25, 0.1875, 0.16015625]
+
+    result = list(islice(orbit(0.25, 0.125), 3))
+    list(islice(orbit(0.25, 0.125), 3))
+    cache_hits = cached_f.cache_info().hits
+    cached_f.cache_clear()
+
+    assert result == expected
+    assert cache_hits == (2 if cached else 0)
 
 
 def test_julia_orbit_complex_example():

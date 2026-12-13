@@ -3,6 +3,7 @@
 Run with ``uv run python -m benchmarks.julia_orbit`` for sizes through one
 million iterations. The default ``materializing`` consumer retains every value;
 pass ``--consumer streaming`` to discard values as they are generated. Pass
+``--cached`` to enable step caching, or ``--no-cached`` to disable it. Pass
 ``--large`` to include ten million, 100 million, and one billion iterations;
 large materializing runs may require tens of GiB of memory. On macOS, inspect
 resource usage with::
@@ -35,18 +36,18 @@ from itertools import islice
 
 from line_profiler import profile
 
-from julia_set import julia_orbit
+from julia_set import Orbit, make_julia_orbit
 
 
 @profile
-def consume_streaming(iterations: int) -> None:
-    deque(islice(julia_orbit(0.1, 0.2), iterations + 1), maxlen=0)
+def consume_streaming(iterations: int, orbit: Orbit) -> None:
+    deque(islice(orbit(0.1, 0.2), iterations + 1), maxlen=0)
 
 
 @profile
-def consume_materializing(iterations: int) -> None:
+def consume_materializing(iterations: int, orbit: Orbit) -> None:
     # Deliberately retain every value to measure the O(iterations) memory cost.
-    _ = list(islice(julia_orbit(0.1, 0.2), iterations + 1))
+    _ = list(islice(orbit(0.1, 0.2), iterations + 1))
 
 
 @profile
@@ -58,6 +59,12 @@ def main() -> None:
         help="also benchmark 10 million, 100 million, and 1 billion iterations",
     )
     parser.add_argument(
+        "--cached",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="cache repeated Julia iteration inputs (default: disabled)",
+    )
+    parser.add_argument(
         "--consumer",
         choices=("streaming", "materializing"),
         default="materializing",
@@ -65,6 +72,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    orbit = make_julia_orbit(cached=args.cached)
     consume = (
         consume_streaming if args.consumer == "streaming" else consume_materializing
     )
@@ -76,7 +84,7 @@ def main() -> None:
 
     for size in sizes:
         samples = timeit.repeat(
-            lambda size=size: consume(size),
+            lambda size=size: consume(size, orbit),
             # No need to repeat more than once for large sizes
             repeat=1 if size >= 100_000_000 else 3,
             number=1,
@@ -84,6 +92,7 @@ def main() -> None:
         timings.append(statistics.median(samples))
 
     print(f"Consumer mode: {args.consumer}")
+    print(f"Cache enabled: {args.cached}")
     print("iterations | median/sample (s) | ns/iteration | ratio vs prior decade")
     print("-----------|------------|--------------|---------------------")
 
