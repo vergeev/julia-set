@@ -33,18 +33,23 @@ import timeit
 from collections import deque
 from itertools import islice
 
+from line_profiler import profile
+
 from julia_set import julia_orbit
 
 
+@profile
 def consume_streaming(iterations: int) -> None:
     deque(islice(julia_orbit(0.1, 0.2), iterations + 1), maxlen=0)
 
 
+@profile
 def consume_materializing(iterations: int) -> None:
     # Deliberately retain every value to measure the O(iterations) memory cost.
     _ = list(islice(julia_orbit(0.1, 0.2), iterations + 1))
 
 
+@profile
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(

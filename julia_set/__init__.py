@@ -1,11 +1,15 @@
 from collections.abc import Iterator
 from itertools import islice
 
+from line_profiler import profile
 
+
+@profile
 def f(z: complex, c: complex = 0j) -> complex:
     return z**2 + c
 
 
+@profile
 def julia_orbit(z: complex, c: complex) -> Iterator[complex]:
     """Yield the initial value and all subsequent Julia iterates indefinitely."""
     while True:
