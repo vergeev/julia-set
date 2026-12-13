@@ -21,3 +21,7 @@
 ## Git Hooks
 
 - After cloning, enable the repository's pre-commit hook for that clone with `git config --local core.hooksPath .githooks`.
+
+## Protected Files
+
+- Do not modify, rename, delete, or regenerate any file named `study_notes.txt`.
