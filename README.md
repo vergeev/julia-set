@@ -55,6 +55,14 @@ with `--line-profile` or `--memory-profile`; for example, enable both with:
 uv run python -m benchmarks.julia_orbit --consumer materializing --line-profile --memory-profile
 ```
 
+Run the benchmark with Scalene from the project root, then view the profile in
+the terminal:
+
+```shell
+scalene run benchmarks/julia_orbit.py --consumer materializing --cached
+scalene view --cli
+```
+
 Memray is available as a development dependency. From the project root, run
 separate captures for the streaming and materializing consumers. The built-in
 profilers are off by default, avoiding their instrumentation overhead in these

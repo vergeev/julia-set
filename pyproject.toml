@@ -16,6 +16,7 @@ dev = [
     "pyrefly>=1.5.2",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
+    "scalene>=2.4.0",
 ]
 
 [tool.pytest.ini_options]
