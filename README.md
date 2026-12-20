@@ -45,3 +45,28 @@ The pixel's shade represents how quickly its orbit escapes; values that do not
 escape within the iteration limit are shown as white. This finite-iteration
 image approximates the filled Julia set: it does not prove that a point remains
 bounded forever.
+
+## Memory profiling the orbit benchmark
+
+Memray is available as a development dependency. From the project root, run
+separate captures for the streaming and materializing consumers, disabling the
+benchmark's line and RSS profilers so they do not add instrumentation overhead
+to the Memray runs:
+
+```shell
+uv run memray run -o streaming.bin -m benchmarks.julia_orbit --consumer streaming --no-line-profile --no-memory-profile
+uv run memray run -o materializing.bin -m benchmarks.julia_orbit --consumer materializing --no-line-profile --no-memory-profile
+```
+
+Each command captures the default benchmark sizes through one million
+iterations. Get a terminal summary or generate an HTML flame graph with:
+
+```shell
+uv run memray summary streaming.bin
+uv run memray flamegraph -o streaming.html streaming.bin
+uv run memray summary materializing.bin
+uv run memray flamegraph -o materializing.html materializing.bin
+```
+
+The `--large` option adds runs through one billion iterations; the
+materializing consumer at that size may require tens of GiB of memory.
