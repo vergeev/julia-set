@@ -2,8 +2,6 @@ from collections.abc import Callable, Iterator
 from functools import cache
 from itertools import islice
 
-from line_profiler import profile as line_profile
-
 Orbit = Callable[[complex, complex], Iterator[complex]]
 
 
@@ -14,7 +12,7 @@ def f(z: complex, c: complex = 0j) -> complex:
 _cached_f = cache(f)
 
 
-def make_julia_orbit(*, cached: bool = False, line_profiled: bool = True) -> Orbit:
+def make_julia_orbit(*, cached: bool = False, line_profiled: bool = False) -> Orbit:
     step = _cached_f if cached else f
 
     def orbit(z: complex, c: complex) -> Iterator[complex]:
@@ -24,6 +22,8 @@ def make_julia_orbit(*, cached: bool = False, line_profiled: bool = True) -> Orb
             z = step(z, c)
 
     if line_profiled:
+        from line_profiler import profile as line_profile
+
         step = line_profile(step)
         orbit = line_profile(orbit)
 

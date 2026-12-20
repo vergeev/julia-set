@@ -37,9 +37,6 @@ from collections.abc import Callable
 from itertools import islice
 from typing import cast
 
-from line_profiler import profile as line_profile
-from memory_profiler import profile as memory_profile
-
 from julia_set import Orbit, make_julia_orbit
 
 Consumer = Callable[[int, Orbit], None]
@@ -58,8 +55,12 @@ def configure_consumer(
     consumer: Consumer, *, line_profiled: bool, memory_profiled: bool
 ) -> Consumer:
     if line_profiled:
+        from line_profiler import profile as line_profile
+
         consumer = line_profile(consumer)
     if memory_profiled:
+        from memory_profiler import profile as memory_profile
+
         consumer = cast(Consumer, memory_profile(consumer))
     return consumer
 

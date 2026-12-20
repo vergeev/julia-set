@@ -1,5 +1,7 @@
+import sys
 from collections.abc import Callable
 from itertools import islice
+from types import ModuleType
 from typing import TypeVar
 
 import pytest
@@ -80,7 +82,9 @@ def test_make_julia_orbit_configures_line_profiling(
         profiled_functions.append(function)
         return function
 
-    monkeypatch.setattr(julia_set, "line_profile", record_profile)
+    line_profiler = ModuleType("line_profiler")
+    line_profiler.__dict__["profile"] = record_profile
+    monkeypatch.setitem(sys.modules, "line_profiler", line_profiler)
 
     orbit = make_julia_orbit(line_profiled=line_profiled)
     result = list(islice(orbit(0.25, 0.125), 3))

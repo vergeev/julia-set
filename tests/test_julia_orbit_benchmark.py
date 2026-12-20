@@ -1,5 +1,6 @@
 import sys
 from collections.abc import Callable
+from types import ModuleType
 
 import pytest
 
@@ -47,12 +48,14 @@ def test_configure_consumer_adds_selected_profilers(
 
         return decorate
 
-    monkeypatch.setattr(
-        julia_orbit_benchmark, "line_profile", tracking_profiler("line")
-    )
-    monkeypatch.setattr(
-        julia_orbit_benchmark, "memory_profile", tracking_profiler("memory")
-    )
+    line_profiler = ModuleType("line_profiler")
+    memory_profiler = ModuleType("memory_profiler")
+    if line_profiled:
+        line_profiler.__dict__["profile"] = tracking_profiler("line")
+    if memory_profiled:
+        memory_profiler.__dict__["profile"] = tracking_profiler("memory")
+    monkeypatch.setitem(sys.modules, "line_profiler", line_profiler)
+    monkeypatch.setitem(sys.modules, "memory_profiler", memory_profiler)
 
     consumer = julia_orbit_benchmark.configure_consumer(
         julia_orbit_benchmark.consume_streaming,
