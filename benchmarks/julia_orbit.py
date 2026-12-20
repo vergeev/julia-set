@@ -1,12 +1,13 @@
 """Benchmark consuming finite prefixes of the Julia orbit.
 
-Run with ``uv run python -m benchmarks.julia_orbit`` for sizes through one
-million iterations. The default ``materializing`` consumer retains every value;
-pass ``--consumer streaming`` to discard values as they are generated. Pass
-``--cached`` to enable step caching, or ``--no-cached`` to disable it. Pass
-``--large`` to include ten million, 100 million, and one billion iterations;
-large materializing runs may require tens of GiB of memory. On macOS, inspect
-resource usage with::
+Run with ``uv run python -m benchmarks.julia_orbit --consumer streaming`` or
+``uv run python -m benchmarks.julia_orbit --consumer materializing`` for sizes
+through one million iterations. By default, both line and memory profiling are
+enabled; pass ``--no-line-profile`` or ``--no-memory-profile`` to disable either
+one. Pass ``--cached`` to enable step caching, or ``--no-cached`` to disable
+it. Pass ``--large`` to include ten million, 100 million, and one billion
+iterations. Large materializing runs may require tens of GiB of memory. On
+macOS, inspect resource usage with::
 
     /usr/bin/time -l -h uv run python -m benchmarks.julia_orbit --large
 
@@ -32,25 +33,37 @@ import argparse
 import statistics
 import timeit
 from collections import deque
+from collections.abc import Callable
 from itertools import islice
+from typing import cast
 
-from line_profiler import profile
+from line_profiler import profile as line_profile
+from memory_profiler import profile as memory_profile
 
 from julia_set import Orbit, make_julia_orbit
 
+Consumer = Callable[[int, Orbit], None]
 
-@profile
+
 def consume_streaming(iterations: int, orbit: Orbit) -> None:
     deque(islice(orbit(0.1, 0.2), iterations + 1), maxlen=0)
 
 
-@profile
 def consume_materializing(iterations: int, orbit: Orbit) -> None:
     # Deliberately retain every value to measure the O(iterations) memory cost.
     _ = list(islice(orbit(0.1, 0.2), iterations + 1))
 
 
-@profile
+def configure_consumer(
+    consumer: Consumer, *, line_profiled: bool, memory_profiled: bool
+) -> Consumer:
+    if line_profiled:
+        consumer = line_profile(consumer)
+    if memory_profiled:
+        consumer = cast(Consumer, memory_profile(consumer))
+    return consumer
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -65,6 +78,18 @@ def main() -> None:
         help="cache repeated Julia iteration inputs (default: disabled)",
     )
     parser.add_argument(
+        "--line-profile",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="profile Julia iteration and consumer lines (default: enabled)",
+    )
+    parser.add_argument(
+        "--memory-profile",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="profile consumer memory use (default: enabled)",
+    )
+    parser.add_argument(
         "--consumer",
         choices=("streaming", "materializing"),
         default="materializing",
@@ -72,9 +97,11 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    orbit = make_julia_orbit(cached=args.cached)
-    consume = (
-        consume_streaming if args.consumer == "streaming" else consume_materializing
+    orbit = make_julia_orbit(cached=args.cached, line_profiled=args.line_profile)
+    consume = configure_consumer(
+        consume_streaming if args.consumer == "streaming" else consume_materializing,
+        line_profiled=args.line_profile,
+        memory_profiled=args.memory_profile,
     )
     sizes = (1_000, 10_000, 100_000, 1_000_000)
     if args.large:
@@ -93,6 +120,8 @@ def main() -> None:
 
     print(f"Consumer mode: {args.consumer}")
     print(f"Cache enabled: {args.cached}")
+    print(f"Line profiling enabled: {args.line_profile}")
+    print(f"Memory profiling enabled: {args.memory_profile}")
     print("iterations | median/sample (s) | ns/iteration | ratio vs prior decade")
     print("-----------|------------|--------------|---------------------")
 

@@ -1,4 +1,6 @@
+from collections.abc import Callable
 from itertools import islice
+from typing import TypeVar
 
 import pytest
 
@@ -9,6 +11,8 @@ from julia_set import (
     julia_orbit_prefix,
     make_julia_orbit,
 )
+
+ProfileFunction = TypeVar("ProfileFunction", bound=Callable[..., object])
 
 
 @pytest.mark.parametrize(
@@ -64,6 +68,25 @@ def test_make_julia_orbit_configures_caching(cached: bool):
 
     assert result == expected
     assert cache_hits == (2 if cached else 0)
+
+
+@pytest.mark.parametrize("line_profiled", [False, True])
+def test_make_julia_orbit_configures_line_profiling(
+    monkeypatch: pytest.MonkeyPatch, line_profiled: bool
+):
+    profiled_functions: list[Callable[..., object]] = []
+
+    def record_profile(function: ProfileFunction) -> ProfileFunction:
+        profiled_functions.append(function)
+        return function
+
+    monkeypatch.setattr(julia_set, "line_profile", record_profile)
+
+    orbit = make_julia_orbit(line_profiled=line_profiled)
+    result = list(islice(orbit(0.25, 0.125), 3))
+
+    assert result == [0.25, 0.1875, 0.16015625]
+    assert len(profiled_functions) == (2 if line_profiled else 0)
 
 
 def test_julia_orbit_complex_example():

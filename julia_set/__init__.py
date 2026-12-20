@@ -2,12 +2,11 @@ from collections.abc import Callable, Iterator
 from functools import cache
 from itertools import islice
 
-from line_profiler import profile
+from line_profiler import profile as line_profile
 
 Orbit = Callable[[complex, complex], Iterator[complex]]
 
 
-@profile
 def f(z: complex, c: complex = 0j) -> complex:
     return z**2 + c
 
@@ -15,15 +14,18 @@ def f(z: complex, c: complex = 0j) -> complex:
 _cached_f = cache(f)
 
 
-def make_julia_orbit(*, cached: bool = False) -> Orbit:
+def make_julia_orbit(*, cached: bool = False, line_profiled: bool = True) -> Orbit:
     step = _cached_f if cached else f
 
-    @profile
     def orbit(z: complex, c: complex) -> Iterator[complex]:
         """Yield the initial value and all subsequent Julia iterates indefinitely."""
         while True:
             yield z
             z = step(z, c)
+
+    if line_profiled:
+        step = line_profile(step)
+        orbit = line_profile(orbit)
 
     return orbit
 
