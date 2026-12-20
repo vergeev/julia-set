@@ -83,5 +83,15 @@ uv run memray summary materializing.bin
 uv run memray flamegraph -o materializing.html materializing.bin
 ```
 
+PySpy can sample the benchmark without adding instrumentation to the
+application. View live samples in the terminal with:
+
+```shell
+sudo uv run py-spy top -- python -m benchmarks.julia_orbit --large --consumer streaming
+```
+
+The large benchmark includes up to one billion iterations and takes about two
+minutes based on historical timings.
+
 The `--large` option adds runs through one billion iterations; the
 materializing consumer at that size may require tens of GiB of memory.
