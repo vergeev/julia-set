@@ -46,16 +46,23 @@ escape within the iteration limit are shown as white. This finite-iteration
 image approximates the filled Julia set: it does not prove that a point remains
 bounded forever.
 
-## Memory profiling the orbit benchmark
+## Profiling the orbit benchmark
 
-Memray is available as a development dependency. From the project root, run
-separate captures for the streaming and materializing consumers, disabling the
-benchmark's line and RSS profilers so they do not add instrumentation overhead
-to the Memray runs:
+The benchmark's line and memory profilers are disabled by default. Enable either
+with `--line-profile` or `--memory-profile`; for example, enable both with:
 
 ```shell
-uv run memray run -o streaming.bin -m benchmarks.julia_orbit --consumer streaming --no-line-profile --no-memory-profile
-uv run memray run -o materializing.bin -m benchmarks.julia_orbit --consumer materializing --no-line-profile --no-memory-profile
+uv run python -m benchmarks.julia_orbit --consumer materializing --line-profile --memory-profile
+```
+
+Memray is available as a development dependency. From the project root, run
+separate captures for the streaming and materializing consumers. The built-in
+profilers are off by default, avoiding their instrumentation overhead in these
+captures:
+
+```shell
+uv run memray run -o streaming.bin -m benchmarks.julia_orbit --consumer streaming
+uv run memray run -o materializing.bin -m benchmarks.julia_orbit --consumer materializing
 ```
 
 Each command captures the default benchmark sizes through one million

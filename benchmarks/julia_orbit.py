@@ -2,10 +2,10 @@
 
 Run with ``uv run python -m benchmarks.julia_orbit --consumer streaming`` or
 ``uv run python -m benchmarks.julia_orbit --consumer materializing`` for sizes
-through one million iterations. By default, both line and memory profiling are
-enabled; pass ``--no-line-profile`` or ``--no-memory-profile`` to disable either
-one. Pass ``--cached`` to enable step caching, or ``--no-cached`` to disable
-it. Pass ``--large`` to include ten million, 100 million, and one billion
+through one million iterations. Line and memory profiling are disabled by
+default; pass ``--line-profile`` or ``--memory-profile`` to enable either one.
+Pass ``--cached`` to enable step caching, or ``--no-cached`` to disable it.
+Pass ``--large`` to include ten million, 100 million, and one billion
 iterations. Large materializing runs may require tens of GiB of memory. On
 macOS, inspect resource usage with::
 
@@ -80,14 +80,14 @@ def main() -> None:
     parser.add_argument(
         "--line-profile",
         action=argparse.BooleanOptionalAction,
-        default=True,
-        help="profile Julia iteration and consumer lines (default: enabled)",
+        default=False,
+        help="profile Julia iteration and consumer lines (default: disabled)",
     )
     parser.add_argument(
         "--memory-profile",
         action=argparse.BooleanOptionalAction,
-        default=True,
-        help="profile consumer memory use (default: enabled)",
+        default=False,
+        help="profile consumer memory use (default: disabled)",
     )
     parser.add_argument(
         "--consumer",

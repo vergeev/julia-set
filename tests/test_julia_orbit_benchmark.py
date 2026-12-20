@@ -1,9 +1,26 @@
+import sys
 from collections.abc import Callable
 
 import pytest
 
 import benchmarks.julia_orbit as julia_orbit_benchmark
 from benchmarks.julia_orbit import Consumer
+
+
+def test_main_disables_profiling_by_default(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    def single_sample(*args: object, **kwargs: object) -> list[float]:
+        return [1.0]
+
+    monkeypatch.setattr(sys, "argv", ["julia_orbit"])
+    monkeypatch.setattr(julia_orbit_benchmark.timeit, "repeat", single_sample)
+
+    julia_orbit_benchmark.main()
+    output = capsys.readouterr().out
+
+    assert "Line profiling enabled: False" in output
+    assert "Memory profiling enabled: False" in output
 
 
 @pytest.mark.parametrize(
